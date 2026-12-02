@@ -73,6 +73,26 @@ import {
   connectFirestoreEmulator, waitForPendingWrites, disableNetwork, enableNetwork, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
+
+/* Absicherung (02.12.2026, Fehler-Log «NEUIGKEITEN is not defined»): Lädt app/daten.js oder
+   app/neuigkeiten.js nicht (langsames Schulnetz, Hülle aus dem Cache mit altem Stempel), fehlen
+   die Namen und jede Stelle, die sie braucht, wirft. Dann leere Platzhalter setzen und die Datei
+   einmal ohne Cache nachladen; sobald sie da ist, gelten ihre echten Werte (globale Namen werden
+   bei jedem Zugriff neu aufgelöst). */
+(function appDatenSichern(){
+  function sichern(datei, da, platzhalter){
+    if(da) return;
+    Object.keys(platzhalter).forEach(function(n){ if(!(n in window)) window[n] = platzhalter[n]; });
+    console.warn('Library: ' + datei + ' fehlte, wird nachgeladen');
+    var s = document.createElement('script');
+    s.src = datei + '?neu=' + Date.now();
+    document.head.appendChild(s);
+  }
+  sichern('app/daten.js', typeof ENERGIZER !== 'undefined' && typeof EN_LISTEN !== 'undefined', {
+    KIB_WISSEN:[], ENERGIZER:[], SIM_KATALOG:[], MT_B_SKELETT_FIG:[], MT_B_ORGAN_FIG:[], HL_I18N_ROH:[],
+    MT_B_HIRN_SCHNITT_FIG:[], EN_LISTEN:{}, MT_B_HIRN_SEITE_FIG:[] });
+  sichern('app/neuigkeiten.js', typeof NEUIGKEITEN !== 'undefined', { NEUIGKEITEN:[] });
+})();
 /* =====================================================================
    FIREBASE CONFIG — replace with your own project's web config.
    Firebase Console -> Project settings -> "Your apps" -> Web app -> SDK setup.
