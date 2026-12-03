@@ -57,7 +57,7 @@ function winterAn(){ var aus = false; try{ aus = localStorage.getItem('hl_winter
 <!-- Seit 25.11.2026 ausgelagert (Etappe 5a). Der ?v=-Stempel kommt von node admin/versionen.js.
      defer = läuft in dieser Reihenfolge vor dem Modul-Skript, die Namen (NEUIGKEITEN, ENERGIZER …) sind dort direkt sichtbar. -->
 <script src="app/daten.js?v=92f79ea94b" defer></script>
-<script src="app/neuigkeiten.js?v=4285a2aa4c" defer></script>
+<script src="app/neuigkeiten.js?v=802101763b" defer></script>
 <script type="module">
 import {
   initializeApp
@@ -39153,7 +39153,8 @@ function pruefDocx(D, cfg, mitL, logo, pngs){
     ]})]});
   }
   var kinder = [kopf, P({spacing:{after:200, line:240, lineRule:'auto'}}), meta, P({spacing:{after:160, line:240, lineRule:'auto'}})];
-  cfg.aufgaben.forEach(function(a, i){ kinder.push(aufgabe(a, i)); });
+  // Luft zwischen den Aufgaben (sonst kleben Tabelle und nächster Titel aneinander).
+  cfg.aufgaben.forEach(function(a, i){ if(i) kinder.push(P({spacing:{after:200, line:240, lineRule:'auto'}})); kinder.push(aufgabe(a, i)); });
   kinder.push(P({spacing:{after:280, line:240, lineRule:'auto'}}));
   return new D.Document({
     styles:{default:{document:{run:{font:'Calibri', size:22, color:'000000'}, paragraph:{spacing:{line:360, lineRule:'auto'}}}}},
@@ -39194,7 +39195,7 @@ function pruefDruckHtml(cfg, mitL, bilder){
     '.kopf td{vertical-align:middle;padding:0;} .kopf .logo{width:4.2cm;} .kopf td + td{padding-left:10pt;}' +
     '.k1{font-size:10pt;margin-bottom:1pt;} .k2{font-size:15pt;font-weight:bold;margin-bottom:1pt;}' +
     '.meta{margin:10pt 0 8pt;} .meta th,.meta td{border:0.5pt solid #000;padding:4pt 5pt;width:25%;text-align:left;} .meta th{background:#F2F2F2;line-height:1.15;} .meta td{height:17pt;}' +
-    '.auf{break-inside:avoid;page-break-inside:avoid;} .atitel{display:flex;justify-content:space-between;gap:10pt;} .atitel b{font-size:12pt;} .atitel i{white-space:nowrap;}' +
+    '.auf{break-inside:avoid;page-break-inside:avoid;} .auf + .auf{margin-top:18pt;} .atitel{display:flex;justify-content:space-between;gap:10pt;} .atitel b{font-size:12pt;} .atitel i{white-space:nowrap;}' +
     '.opt{margin-top:3pt;} .tab th,.tab td{border:0.5pt solid #000;padding:4pt 5pt;line-height:1.15;text-align:left;vertical-align:middle;} .tab th{background:#F2F2F2;} .tab td{height:20pt;}' +
     '.bild{margin:6pt 0 3pt;max-width:100%;} .bild svg{width:100%;height:auto;display:block;}' +
     '.l{color:#' + PRUEF_LOESUNG_FARBE + ';} .lz{margin:3pt 0 2pt;line-height:1.15;}' +
