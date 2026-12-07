@@ -3080,8 +3080,9 @@
   .pr-bank .pr-q-dots button{border-radius:3px;border:1px solid #9a9a9a;background:#fff;color:#555;}
   .pr-bank .pr-q-dots button.done{background:#e9e9e9;color:#141414;border-color:#555;}
   .pr-bank .pr-q-dots button.cur{border:2px solid #141414;color:#141414;}
-  .pr-bank .btn-primary{background:#222;border-color:#222;color:#fff;}
-  .pr-bank .btn-ghost{background:#fff;color:#141414;border-color:#6f6f6f;}
+  .pr-lock .pr-bank .btn{border-radius:4px;}   /* stärker als :root[data-design="neu"] .btn… */
+  .pr-lock .pr-bank .btn.btn-primary{background:#222;border-color:#222;color:#fff;box-shadow:none;}
+  .pr-lock .pr-bank .btn.btn-ghost{background:#fff;color:#141414;border-color:#6f6f6f;}
   .pr-bank .pr-q-block+.pr-q-block{border-top:1px dashed #bdbdbd;}
   @media (max-width:640px){ .pr-bank{padding:20px 16px;} .pr-blatt-kopf{grid-template-columns:auto 1fr;} }
   .pr-q-zahl{display:flex;gap:10px;align-items:center;}
