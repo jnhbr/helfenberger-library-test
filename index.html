@@ -37493,6 +37493,9 @@ function pruefBankBlockHtml(b, q){
   var v = b.ans[q.id], info = b.seiteInfo || {}, mehrere = !!info.mehrere;
   var frage = String(q.frage || '');
   if(info.praefix && frage.indexOf(info.praefix) === 0) frage = frage.slice(info.praefix.length);
+  // Teile einer Aufgabe wie auf Papier: a), b), c) … (ausser sie sind schon so beschriftet)
+  var tn = mehrere && info.ids ? info.ids.indexOf(q.id) : -1;
+  if(tn >= 0 && tn < 26 && !/^\s*[a-z]\)/i.test(frage)) frage = String.fromCharCode(97 + tn) + ') ' + frage;
   var h = '<div class="pr-q-block' + (mehrere ? ' pr-q-teil' : '') + '" data-qid="' + esc(q.id) + '">';
   if(q.kontext) h += '<p class="pr-q-kontext">'+esc(q.kontext)+'</p>';
   if(q.bild != null && b.p.bilder && b.p.bilder[q.bild]) h += '<div class="pr-q-bild">'+b.p.bilder[q.bild]+'</div>';
@@ -37549,7 +37552,7 @@ function pruefBankZeichnen(){
   if(q.typ === 'diktat'){ pruefDiktatZeichnen(b, q, v); return; }
   if(q.typ === 'offen' && q.feldbrief){ pruefFeldbriefZeichnen(b, q, v); return; }
   var qs = idx.map(function(i){ return b.fragen[i]; });
-  b.seiteInfo = {mehrere:qs.length > 1, praefix:pruefBankPraefix(qs)};
+  b.seiteInfo = {mehrere:qs.length > 1, praefix:pruefBankPraefix(qs), ids:qs.map(function(x){ return x.id; })};
   var pk = qs.reduce(function(sm, x){ return sm + (+x.punkte > 0 ? +x.punkte : 0); }, 0);
   var h = '<div class="pr-q-kopf"><span class="pr-badge">'+esc(q.kat)+'</span>'+(pk > 0 ? '<span class="pr-q-pkt">'+pruefZahlText(Math.round(pk * 100) / 100)+' P.</span>' : '')+'<span id="prBankStand">'+esc(pruefBankStandText(b))+'</span></div>';
   h += '<div class="pr-q-bar"><div style="width:'+Math.round(done / n * 100)+'%"></div></div>';
@@ -38804,6 +38807,9 @@ function pruefKastenAusTabelle(tab, frage){
   var kreuzSp = [];
   kopf.forEach(function(x, j){ if(j && zeilen.some(function(z){ return istL(z[j]) && /^x$/i.test(String(z[j].loesung).trim()); })) kreuzSp.push(j); });
   if(kreuzSp.length < 2) kreuzSp = [];
+  // Eine Spalte ist ganz Satz-Zelle, sobald eine ihrer Lösungen ein Satz ist (sonst «macht die Gesetze» Wortfeld, die Nachbarn Satzfelder).
+  var satzSp = {};
+  kopf.forEach(function(x, j){ if(zeilen.some(function(z){ return istL(z[j]) && kreuzSp.indexOf(j) < 0 && !pruefKurzeAntwort(String(z[j].loesung)); })) satzSp[j] = 1; });
   var teile = [], gaps = [], stw = {}, rows = [];
   zeilen.forEach(function(z){
     var label = z.filter(function(c){ return !istL(c) && String(c == null ? '' : c).trim(); }).map(String).join(' · ');
@@ -38813,7 +38819,7 @@ function pruefKastenAusTabelle(tab, frage){
       if(kreuzSp.indexOf(j) >= 0){ zellen.push(kg >= 0 ? {g:kg, x:kopf[j]} : ''); return; }
       if(!istL(c)){ zellen.push(String(c == null ? '' : c)); return; }
       var l = String(c.loesung), g = gaps.length, lab = (label ? label + ' → ' : '') + String(kopf[j] || '').replace(/\?\s*$/, '');
-      if(pruefKurzeAntwort(l)){ teile.push({g:g, w:Math.max(8, Math.min(24, l.length + 4)), l:lab}); gaps.push(pruefVarianten(l).join(' / ')); }
+      if(!satzSp[j] && pruefKurzeAntwort(l)){ teile.push({g:g, w:Math.max(8, Math.min(24, l.length + 4)), l:lab}); gaps.push(pruefVarianten(l).join(' / ')); }
       else { teile.push({g:g, offen:1, l:lab}); gaps.push(l); stw[g] = pruefStichworte(l); }
       zellen.push({g:g});
     });
