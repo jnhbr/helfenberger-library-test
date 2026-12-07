@@ -37511,12 +37511,12 @@ function pruefBankBlockHtml(b, q){
   } else if(q.typ === 'tf'){
     h += '<div class="pr-q-opts pr-q-tf"><button class="pr-q-opt'+(v === true ? ' sel' : '')+'" data-v="true" type="button">Wahr</button><button class="pr-q-opt'+(v === false ? ' sel' : '')+'" data-v="false" type="button">Falsch</button></div>';
   } else if(q.typ === 'text'){
-    h += '<input type="text" class="modal-input pr-q-in" data-in="1" autocomplete="off" spellcheck="false" placeholder="Deine Antwort …" value="'+esc(v || '')+'">';
+    h += '<input type="text" class="modal-input pr-q-in" data-in="1"'+(mehrere ? '' : ' id="prBankIn"')+' autocomplete="off" spellcheck="false" placeholder="Deine Antwort …" value="'+esc(v || '')+'">';
     if(b.p.akzente && b.p.akzente.length) h += kkAkzentLeisteHtml(b.p.akzente);
   } else if(q.typ === 'offen'){
-    h += '<textarea class="modal-input pr-q-in pr-q-offen" data-in="1" rows="'+(mehrere ? 4 : 6)+'" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-gramm="false" placeholder="Deine Antwort in ganzen Sätzen …">'+esc(v || '')+'</textarea>';
+    h += '<textarea class="modal-input pr-q-in pr-q-offen" data-in="1"'+(mehrere ? '' : ' id="prBankIn"')+' rows="'+(mehrere ? 4 : 6)+'" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-gramm="false" placeholder="Deine Antwort in ganzen Sätzen …">'+esc(v || '')+'</textarea>';
   } else if(q.typ === 'zahl'){
-    h += '<div class="pr-q-zahl"><input type="text" inputmode="decimal" class="modal-input pr-q-in" data-in="1" autocomplete="off" placeholder="Zahl eingeben …" value="'+esc(v || '')+'">'+(q.einheit ? '<span>'+esc(q.einheit)+'</span>' : '')+'</div>';
+    h += '<div class="pr-q-zahl"><input type="text" inputmode="decimal" class="modal-input pr-q-in" data-in="1"'+(mehrere ? '' : ' id="prBankIn"')+' autocomplete="off" placeholder="Zahl eingeben …" value="'+esc(v || '')+'">'+(q.einheit ? '<span>'+esc(q.einheit)+'</span>' : '')+'</div>';
   } else if(q.typ === 'zuordnen'){
     var arr = Array.isArray(v) ? v : [];
     h += '<div class="pr-q-match">' + q.links.map(function(l, i){
