@@ -6856,6 +6856,7 @@ async function authGeaendert(user){
       try{ prNeu = sessionStorage.getItem(PRUEF_NEU_KEY); sessionStorage.removeItem(PRUEF_NEU_KEY); }catch(e){}
     }
     state.route = prNeu ? {name:'pruefungen'} : {name:'home'};
+    if(!prNeu) seiteWiederherstellen();
     render();
     if(prNeu) pruefNeuNachWechsel(prNeu);
     layoutLoad();
@@ -6920,7 +6921,49 @@ function verlaufKey(r){
   try{ return JSON.stringify(r, function(k, v){ return k === 'resource' && v ? (v.id || '') : v; }); }
   catch(e){ return (r && r.name) || ''; }
 }
+/* ♻️ Seite nach Neuladen (⌘R) wiederherstellen: aktuelle Seite, Reiter, Suche und Scrollstand liegen im sessionStorage (nur dieser Tab). */
+var SEITE_KEY = 'hl_seite', SEITE_ROUTEN = ['klassenzimmer','bestellungen','kzmaterial','lernstand','stundenplan','kalender','tools','raeume','sitzplan','aemtliplan','subject','pruefungen','werkstatt','earlybird'];
+var seiteScroll = null;
+function seiteMerken(){
+  try{
+    var r = state.route;
+    if(!r || !state.profile || r.name === 'loading' || r.name === 'login') return;   // vor der Anmeldung nichts überschreiben
+    if(SEITE_ROUTEN.indexOf(r.name) < 0){ sessionStorage.removeItem(SEITE_KEY); return; }
+    var alt = null; try{ alt = JSON.parse(sessionStorage.getItem(SEITE_KEY) || 'null'); }catch(e){}
+    var gleich = alt && JSON.stringify(alt.route) === JSON.stringify(r);
+    sessionStorage.setItem(SEITE_KEY, JSON.stringify({ route:r, bst: r.name === 'bestellungen' ? { ansicht:bst.ansicht, q:bd.q || '', stand:bd.stand || '' } : null, scroll: gleich ? alt.scroll : null }));
+  }catch(e){}
+}
+document.addEventListener('scroll', function(e){
+  clearTimeout(seiteScroll);
+  seiteScroll = setTimeout(function(){
+    try{
+      var raw = sessionStorage.getItem(SEITE_KEY); if(!raw) return;
+      var o = JSON.parse(raw), t = e.target, sel = null, top = 0;
+      if(t === document || t === document.documentElement || t === document.body){ sel = 'window'; top = window.scrollY; }
+      else if(t && t.nodeType === 1){ sel = t.id ? '#' + t.id : (t.classList && t.classList[0] ? '.' + t.classList[0] : null); top = t.scrollTop; }
+      if(!sel) return;
+      o.scroll = { sel:sel, top:top }; sessionStorage.setItem(SEITE_KEY, JSON.stringify(o));
+    }catch(err){}
+  }, 200);
+}, true);
+function seiteWiederherstellen(){
+  try{
+    var nav = performance.getEntriesByType('navigation')[0];
+    if(!nav || nav.type !== 'reload') return false;
+    var o = JSON.parse(sessionStorage.getItem(SEITE_KEY) || 'null');
+    if(!o || !o.route || SEITE_ROUTEN.indexOf(o.route.name) < 0) return false;
+    if(o.route.name === 'bestellungen' && o.bst){
+      if(['liste','bestand','geraete','gefahr'].indexOf(o.bst.ansicht) >= 0) bst.ansicht = o.bst.ansicht;
+      bd.q = o.bst.q || ''; bd.stand = o.bst.stand || '';
+    }
+    state.route = o.route;
+    if(o.scroll){ [350, 900, 1800].forEach(function(ms){ setTimeout(function(){ try{ if(o.scroll.sel === 'window') window.scrollTo(0, o.scroll.top); else { var el = document.querySelector(o.scroll.sel); if(el) el.scrollTop = o.scroll.top; } }catch(e){} }, ms); }); }
+    return true;
+  }catch(e){ return false; }
+}
 function verlaufMerken(){
+  seiteMerken();
   var r = state.route, n = r && r.name;
   if(!n || n === 'loading' || n === 'login' || !state.profile){ verlauf = {stapel:[], vor:[], akt:null, aktKey:'', sprung:false}; return; }
   var key = verlaufKey(r);
