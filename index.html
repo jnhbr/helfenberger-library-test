@@ -30874,7 +30874,7 @@ var KZ_TILES = [
 ];
 
 // Bildsymbole der Klassenzimmer-Kacheln (assets/icons/kz-<id>.webp); drei teilen sich ein Bild mit anderen Stellen.
-var KZ_BILD = { fragen:'nav-fragebox', aemtli:'nav-aemtli', pruefung:'kal-pruefung' };
+var KZ_BILD = { bestellungen:'kz-material-bestellungen', fragen:'nav-fragebox', aemtli:'nav-aemtli', pruefung:'kal-pruefung' };
 function kzIcon(t){ return bildIconHtml(KZ_BILD[t.id] || 'kz-'+t.id, t.icon, 56); }
 function kzReihenfolge(){
   layoutAusCache();
@@ -31407,7 +31407,7 @@ function paintBestellungen(){
   var imArchiv = alle.filter(bstArchiviert).length;
   var offenAlle = alle.filter(function(r){ return !r.bestellt; }), summeAlle = 0;
   offenAlle.forEach(function(r){ if(typeof r.preis === 'number') summeAlle += r.preis * bstMenge(r); });
-  var h = '<div class="bst-screen bst-banner"><img src="assets/icons/kz-bestellungen.webp" alt=""><div class="bst-banner-t"><b>'+b.icon+' '+esc(b.name)+'</b><span>Bestellungen – gemeinsame Liste aller Lehrpersonen</span></div>'
+  var h = '<div class="bst-screen bst-banner"><img src="assets/icons/kz-material-bestellungen.webp" alt=""><div class="bst-banner-t"><b>'+b.icon+' '+esc(b.name)+'</b><span>Bestellungen – gemeinsame Liste aller Lehrpersonen</span></div>'
         + '<div class="bst-stats"><div class="bst-stat"><b>'+offenAlle.length+'</b><span>offen</span></div>'
         + '<div class="bst-stat"><b>'+(alle.length - offenAlle.length)+'</b><span>bestellt</span></div>'
         + (summeAlle ? '<div class="bst-stat"><b>'+bstChf(summeAlle)+'</b><span>CHF offen</span></div>' : '') + '</div></div>';
@@ -31447,7 +31447,7 @@ function paintBestellungen(){
   h += '<div class="bst-blatt">';
   h += '<div class="bst-printkopf"><div class="bst-pk-l"><img src="assets/logo.png" alt=""></div>'
      + '<div class="bst-pk-m"><div class="bst-pk-t">'+esc(b.name)+'</div><div class="bst-pk-u">Bestellungen</div></div>'
-     + '<div class="bst-pk-r"><img src="assets/icons/kz-bestellungen.webp" alt=""></div></div>';
+     + '<div class="bst-pk-r"><img src="assets/icons/kz-material-bestellungen.webp" alt=""></div></div>';
   h += '<table class="bst-tab"><thead><tr><th class="bst-c-haken bst-screen"></th><th>genaue Bezeichnung</th><th class="bst-c-anz">Anzahl</th>'
      + '<th class="bst-c-nr">Bestellnummer<br>'+(b.katalog ? 'Katalog Bachmann' : 'Lieferant')+'</th><th class="bst-c-preis">Preis CHF</th>'
      + '<th class="bst-c-dat">Datum</th><th class="bst-c-lp">Lehrer</th><th class="bst-c-akt bst-screen"></th></tr></thead><tbody>';
