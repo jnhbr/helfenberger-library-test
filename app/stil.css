@@ -2430,6 +2430,7 @@
   .bd-zone.f-gef rect{fill:rgba(214,69,65,.22);stroke:#C0392B;} .bd-zone.f-kuehl rect{fill:rgba(74,144,217,.25);stroke:#2F6FB0;} .bd-zone.f-vsch rect{fill:rgba(43,138,126,.20);stroke:#23766B;}
   .bd-zone.f-lehr rect{fill:rgba(142,108,191,.20);stroke:#7457A3;} .bd-zone.f-labor rect{fill:rgba(46,125,184,.18);stroke:#2A6A99;} .bd-zone.f-ober rect{fill:rgba(224,160,48,.26);stroke:#B9822A;}
   .bd-zone.f-unter rect{fill:rgba(190,120,60,.22);stroke:#9A6230;} .bd-zone.f-tisch rect{fill:rgba(128,128,128,.10);stroke:rgba(128,128,128,.6);stroke-dasharray:8 5;}
+  .bd-pult{fill:rgba(46,125,184,.12);stroke:rgba(128,128,128,.8);stroke-width:2;}
   .bd-dbl{fill:none !important;stroke:#C0392B !important;stroke-width:2.5 !important;pointer-events:none;} .bd-gef-t{fill:#C0392B;} .bd-plan .bd-zone .bd-dbl + text{fill:#C0392B;}
   .bd-zone.an rect{fill:#FFD84D;stroke:#C0392B;stroke-width:4;} .bd-zone.an text{fill:#111;font-weight:800;}
   .bd-ohnegef .bd-tab th:nth-child(4),.bd-ohnegef .bd-tab td:nth-child(4){display:none;}

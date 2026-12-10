@@ -44,7 +44,7 @@ function winterAn(){ var aus = false; try{ aus = localStorage.getItem('hl_winter
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js" crossorigin>
 <!-- Schriften und Bibliotheken liegen seit 08.10.2026 im eigenen Ordner assets/vendor/ (keine Abrufe mehr bei Google Fonts und jsdelivr). -->
 <link rel="stylesheet" href="assets/vendor/fonts/schriften.css">
-<link rel="stylesheet" href="app/stil.css?v=96bd6c7808">
+<link rel="stylesheet" href="app/stil.css?v=03e7e00e3e">
 <script>if(/-test\//.test(location.pathname))document.documentElement.classList.add('test-site');</script>
 </head>
 <body>
@@ -1964,13 +1964,18 @@ function bdPlanRaum(r, hell){
   var rc = function(x, y, w, h, extra){ var o = bdRot(x, y, w, h, oy); return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" '+extra+'/>'; };
   var s = rc(0, 0, R.w, R.h, 'fill="none" stroke="currentColor" stroke-width="6"');
   q = bdRot(0, r === 'vz' ? 215 : 100, 0, 0, oy);
-  s += '<text x="'+(r === 'vz' ? oy + R.h / 2 : oy + 150)+'" y="'+(r === 'vz' ? 640 : 380)+'" text-anchor="middle" font-size="'+(fs + 6)+'" font-weight="800" fill="currentColor" opacity=".3">'+esc(R.name)+'</text>';
+  s += '<text x="'+(r === 'vz' ? oy + R.h / 2 : oy + 170)+'" y="'+(r === 'vz' ? 640 : 600)+'" text-anchor="middle" font-size="'+(fs + 6)+'" font-weight="800" fill="currentColor" opacity=".3">'+esc(R.name)+'</text>';
   (R.fenster || []).forEach(function(f){ s += rc(f[0] - 4, f[1], f[2], f[3], 'fill="#7FB8E6"'); });
   (R.tuer || []).forEach(function(t){
     var o = bdRot(t[1] - 5, t[2], 10, t[3], oy);
     s += '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" fill="var(--surface)"/><text x="'+(o.x + o.w / 2)+'" y="'+(o.y - 8)+'" text-anchor="middle" font-size="'+(fs - 4)+'" fill="currentColor" opacity=".75">Tür</text>';
   });
   if(r === 'vz'){ var g1 = bdRot(495, 0, 80, 120, 0), gx = g1.x + g1.w + 10, gy = g1.y + g1.h / 2 - 28; ['Gefahrstoff-', 'schrank', '🔒🔒 doppelt', 'abgeschlossen'].forEach(function(l, i){ s += '<text class="bd-gef-t" x="'+gx+'" y="'+(gy + i * 20)+'" font-size="16"'+(i < 2 ? ' font-weight="700"' : '')+'>'+l+'</text>'; }); }
+  if(r === 'cz'){
+    var wt = bdRot(235, 6, 240, 14, oy), lp = bdRot(235, 100, 240, 80, oy);
+    s += '<rect x="'+wt.x+'" y="'+wt.y+'" width="'+wt.w+'" height="'+wt.h+'" rx="2" fill="#2F5D50"/><text transform="translate('+(wt.x + wt.w + 18)+' '+(wt.y + wt.h / 2)+') rotate(-90)" text-anchor="middle" font-size="'+(fs - 4)+'" fill="currentColor" opacity=".75">Wandtafel</text>'
+       + '<rect class="bd-pult" x="'+lp.x+'" y="'+lp.y+'" width="'+lp.w+'" height="'+lp.h+'" rx="3"/><text transform="translate('+(lp.x + lp.w / 2)+' '+(lp.y + lp.h / 2)+') rotate(-90)" text-anchor="middle" dy="6" font-size="'+(fs - 2)+'" fill="currentColor" opacity=".85">Lehrerpult</text>';
+  }
   BD_ZONEN.forEach(function(z){
     if(z[1] !== r) return;
     var an = hell === (z[9] || z[0]), o = bdRot(z[2], z[3], z[4], z[5], oy), cx = o.x + o.w / 2, cy = o.y + o.h / 2, ft = z[6].length > 3 ? fs - 4 : fs;
