@@ -57,7 +57,7 @@ function winterAn(){ var aus = false; try{ aus = localStorage.getItem('hl_winter
 <!-- Seit 25.11.2026 ausgelagert (Etappe 5a). Der ?v=-Stempel kommt von node admin/versionen.js.
      defer = läuft in dieser Reihenfolge vor dem Modul-Skript, die Namen (NEUIGKEITEN, ENERGIZER …) sind dort direkt sichtbar. -->
 <script src="app/daten.js?v=efc313d592" defer></script>
-<script src="app/neuigkeiten.js?v=04f3f39e4f" defer></script>
+<script src="app/neuigkeiten.js?v=95804af6db" defer></script>
 <script type="module">
 import {
   initializeApp
@@ -8589,7 +8589,7 @@ function lmvzMerge(){
   var v = state.lmvzV;
   state.folders = state.folders.filter(function(f){ return !f.virtual; });
   state.resources = state.resources.filter(function(r){ return !r.virtual; }).concat(tippVirtuell(state.route.subject))
-    .concat(mtVirtuell(state.route.subject)).concat(kkVirtuell(state.route.subject)).concat(kzmVirtuell(state.route.subject)).concat(svaVirtuell(state.route.subject)).concat(schachVirtuell(state.route.subject)).concat(jassenVirtuell(state.route.subject)).concat(raetselVirtuell(state.route.subject)).concat(hallenplanerVirtuell(state.route.subject)).concat(wahreGroesseVirtuell(state.route.subject)).concat(stummeKartenVirtuell(state.route.subject)).concat(papiervorlagenVirtuell(state.route.subject)).concat(praepVirtuell(state.route.subject)).concat(praepOrdnerVirtuell(state.route.subject));
+    .concat(mtVirtuell(state.route.subject)).concat(kkVirtuell(state.route.subject)).concat(kzmVirtuell(state.route.subject)).concat(svaVirtuell(state.route.subject)).concat(schachVirtuell(state.route.subject)).concat(jassenVirtuell(state.route.subject)).concat(raetselVirtuell(state.route.subject)).concat(hallenplanerVirtuell(state.route.subject)).concat(materialVirtuell(state.route.subject)).concat(wahreGroesseVirtuell(state.route.subject)).concat(stummeKartenVirtuell(state.route.subject)).concat(papiervorlagenVirtuell(state.route.subject)).concat(praepVirtuell(state.route.subject)).concat(praepOrdnerVirtuell(state.route.subject));
   indivOrdnerMerge();
   if(state.route.subject !== LMVZ_SUBJECT) return;
   var sv = sikoreVirtuell();
@@ -11555,6 +11555,15 @@ function hallenplanerVirtuell(subject){
   if(subject !== 'sport' || !(state.profile && state.profile.role === 'teacher')) return [];
   return [{id:'hallenplaner', subject:'sport', folderId:null, order:-2000, virtual:true, werkzeug:true, linkUrl:'hallenplaner/?v='+HALLENPLANER_VERSION, linkLabel:'Werkzeug',
     title:'🏟️ Hallenplaner – Aufbauten in der Dreifachhalle', meta:'Geräte, Personen und Laufwege per Ziehen · Einfach-, Doppel- oder Dreifachhalle · Linien pro Sportart · Materialliste · Drucken · 3D-Ansicht · Vorlagen'}];
+}
+/* 🧪 MATERIAL UND CHEMIKALIEN – Werkzeug im Fach NT (nur Lehrperson): statische Seite material/ im Link-Viewer (iframe src).
+   Bestandesaufnahme Bio-/Chemiezimmer (material/daten.json, Stand 10.12.2026): Suche, Filter, Gefahrstoff-Liste, Standorte, Offenes, Drucken.
+   Kein Firestore: Daten kommen mit dem Deploy. */
+var MATERIAL_VERSION = 1;   // nach jeder Änderung an material/ erhöhen (Browser-Cache)
+function materialVirtuell(subject){
+  if(subject !== 'nt' || !(state.profile && state.profile.role === 'teacher')) return [];
+  return [{id:'material-chemie', subject:'nt', folderId:null, order:-2000, virtual:true, werkzeug:true, linkUrl:'material/?v='+MATERIAL_VERSION, linkLabel:'Werkzeug',
+    title:'🧪 Material und Chemikalien – Bestand Bio-/Chemiezimmer', meta:'Suche nach Gegenstand und Standort · Gefahrstoff-Liste mit Warnungen · Übersicht je Schrank · Offenes · Drucken'}];
 }
 /* 🌍 WAHRE GRÖSSE – Werkzeug im Fach Geografie (alle): statische Seite wahre-groesse/ im Link-Viewer (iframe src).
    Mercator-Weltkarte, Länder als farbige Kopie über die Karte ziehen (auf der Kugel verschoben, darum echte Grösse).
