@@ -57,7 +57,7 @@ function winterAn(){ var aus = false; try{ aus = localStorage.getItem('hl_winter
 <!-- Seit 25.11.2026 ausgelagert (Etappe 5a). Der ?v=-Stempel kommt von node admin/versionen.js.
      defer = läuft in dieser Reihenfolge vor dem Modul-Skript, die Namen (NEUIGKEITEN, ENERGIZER …) sind dort direkt sichtbar. -->
 <script src="app/daten.js?v=efc313d592" defer></script>
-<script src="app/neuigkeiten.js?v=039a05beb7" defer></script>
+<script src="app/neuigkeiten.js?v=abb67bec4f" defer></script>
 <script type="module">
 import {
   initializeApp
@@ -11562,7 +11562,7 @@ function hallenplanerVirtuell(subject){
    Kein Firestore: Daten kommen mit dem Deploy. */
 var MATERIAL_VERSION = 1;   // nach jeder Änderung an material/ erhöhen (Browser-Cache)
 function materialVirtuell(subject){
-  return [];  /* Kachel liegt seit 10.12.2026 im Klassenzimmer unter «Material» (Tool 'bestellungen'). */
+  return [];  /* Kachel liegt seit 10.12.2026 im Klassenzimmer unter «Material» (Tool 'bestellungen'; seit 10.12. im Bereich Organisation). */
   return [{id:'material-chemie-'+subject, subject:subject, folderId:null, order:-2000, virtual:true, werkzeug:true, routeName:'bestellungen', linkLabel:'Werkzeug',
     title:'🧪 Material und Bestellungen', meta:'🛒 Bestellliste (Bachmann-Katalog) · 🧪 Bestand Bio-/Chemiezimmer: Suche, Gefahrstoff-Liste, Standorte, Offenes'}];
 }
@@ -30863,7 +30863,7 @@ var KZ_TILES = [
   { id:'gruppen', bereich:'beamer', icon:'👥', name:'Gruppen & Partner',    desc:'Paare und Gruppen ziehen, ohne dass immer dieselben zusammenkommen.' },
   { id:'material', bereich:'material', icon:'🗃️', name:'Unterrichtsmaterial', desc:'Quizze, Karteikarten, Wortwolken und Blitzumfragen – nach Fach und Ordner abgelegt, auch im Fach verlinkt.' },
   { id:'karten',  bereich:'material', icon:'🗂️', name:'Karteikarten',         desc:'Kartensets pro Fach anlegen — die Klasse übt sie mit fünf Leitner-Boxen.' },
-  { id:'bestellungen', bereich:'material', icon:'🧪', name:'Material und Bestellungen', desc:'Bestellliste mit Bachmann-Katalogsuche und der Bestand von Bio- und Chemiezimmer: suchen, Gefahrstoffe, Standorte.' },
+  { id:'bestellungen', bereich:'orga', icon:'🧪', name:'Material und Bestellungen', desc:'Bestellliste mit Bachmann-Katalogsuche und der Bestand von Bio- und Chemiezimmer: suchen, Gefahrstoffe, Standorte.' },
   { id:'pruefung', bereich:'material', icon:'📝', name:'Prüfungen',           desc:'Online-Prüfung mit Sperre: wer sie verlässt, kommt erst wieder rein, wenn du entsperrst. Automatisch benotet.' },
   { id:'figuren', bereich:'material', icon:'📐', name:'Figuren-Werkstatt',   desc:'Saubere Figuren für Prüfungen und Arbeitsblätter: Koordinatensystem, Dreiecke, Körper, Schaltpläne, Messgeräte, Heizkurven … als Bild für Word oder PowerPoint.' },
   { id:'sitzplan', bereich:'orga', icon:'🪑', name:'Sitzplan',            desc:'Möbel stellen, Plätze verteilen, Regeln, Zufall und gespeicherte Varianten.' },
