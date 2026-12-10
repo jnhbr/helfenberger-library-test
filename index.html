@@ -57,7 +57,7 @@ function winterAn(){ var aus = false; try{ aus = localStorage.getItem('hl_winter
 <!-- Seit 25.11.2026 ausgelagert (Etappe 5a). Der ?v=-Stempel kommt von node admin/versionen.js.
      defer = läuft in dieser Reihenfolge vor dem Modul-Skript, die Namen (NEUIGKEITEN, ENERGIZER …) sind dort direkt sichtbar. -->
 <script src="app/daten.js?v=efc313d592" defer></script>
-<script src="app/neuigkeiten.js?v=b89a3bfced" defer></script>
+<script src="app/neuigkeiten.js?v=0c251eb8d3" defer></script>
 <script type="module">
 import {
   initializeApp
@@ -11557,13 +11557,13 @@ function hallenplanerVirtuell(subject){
   return [{id:'hallenplaner', subject:'sport', folderId:null, order:-2000, virtual:true, werkzeug:true, linkUrl:'hallenplaner/?v='+HALLENPLANER_VERSION, linkLabel:'Werkzeug',
     title:'🏟️ Hallenplaner – Aufbauten in der Dreifachhalle', meta:'Geräte, Personen und Laufwege per Ziehen · Einfach-, Doppel- oder Dreifachhalle · Linien pro Sportart · Materialliste · Drucken · 3D-Ansicht · Vorlagen'}];
 }
-/* 🧪 MATERIAL UND CHEMIKALIEN – Werkzeug im Fach NT (nur Lehrperson): statische Seite material/ im Link-Viewer (iframe src).
+/* 🧪 MATERIAL UND CHEMIKALIEN – Werkzeug in den Fächern Chemie und Biologie (nur Lehrperson): statische Seite material/ im Link-Viewer (iframe src).
    Bestandesaufnahme Bio-/Chemiezimmer (material/daten.json, Stand 10.12.2026): Suche, Filter, Gefahrstoff-Liste, Standorte, Offenes, Drucken.
    Kein Firestore: Daten kommen mit dem Deploy. */
 var MATERIAL_VERSION = 1;   // nach jeder Änderung an material/ erhöhen (Browser-Cache)
 function materialVirtuell(subject){
-  if(subject !== 'nt' || !(state.profile && state.profile.role === 'teacher')) return [];
-  return [{id:'material-chemie', subject:'nt', folderId:null, order:-2000, virtual:true, werkzeug:true, routeName:'bestellungen', linkLabel:'Werkzeug',
+  if(['chemie','biologie'].indexOf(subject) < 0 || !(state.profile && state.profile.role === 'teacher')) return [];
+  return [{id:'material-chemie-'+subject, subject:subject, folderId:null, order:-2000, virtual:true, werkzeug:true, routeName:'bestellungen', linkLabel:'Werkzeug',
     title:'🧪 Material und Bestellungen', meta:'🛒 Bestellliste (Bachmann-Katalog) · 🧪 Bestand Bio-/Chemiezimmer: Suche, Gefahrstoff-Liste, Standorte, Offenes'}];
 }
 /* 🌍 WAHRE GRÖSSE – Werkzeug im Fach Geografie (alle): statische Seite wahre-groesse/ im Link-Viewer (iframe src).
@@ -31211,7 +31211,7 @@ function renderBestellungen(){
     document.head.appendChild(ps);
   }
   var html = '<div class="bst-wrap" data-b="'+bst.bereich+'">';
-  html += '<div class="back-row"><button class="btn btn-ghost btn-sm" id="backBtn" type="button">&larr; '+(bst.von ? 'Natur und Technik' : 'Klassenzimmer')+'</button>'
+  html += '<div class="back-row"><button class="btn btn-ghost btn-sm" id="backBtn" type="button">&larr; '+(bst.von ? esc((subjectById(bst.von) || {}).name || 'Fach') : 'Klassenzimmer')+'</button>'
         + '<button class="btn btn-ghost btn-sm" id="bstDruck" type="button">🖨️ Drucken (⌘P)</button></div>';
   html += '<div class="bst-tabs bst-screen">';
   [['liste','🛒 Bestellliste'], ['bestand','🧪 Bestand Bio-/Chemiezimmer']].forEach(function(t){
