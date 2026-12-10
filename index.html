@@ -1940,6 +1940,7 @@ var BD_ZONEN = [
   'Q P O N M L K J I'.split(' ').forEach(function(c, i){ BD_ZONEN.push([c, 'cz', 665, 295 + i * 39, 45, 39, c, /Schränke I–Q/, null, 'iq']); });
   'U T S R'.split(' ').forEach(function(c, i){ BD_ZONEN.push([c, 'cz', 620, 295 + i * 88, 45, 88, c, /Schränke R–U/, null, 'ru']); });
   'X W V'.split(' ').forEach(function(c, i){ BD_ZONEN.push([c, 'cz', 665, 50 + i * 45, 45, 45, c, /Schränke V–X/, null, 'vx']); });
+  'α Z Y'.split(' ').forEach(function(c, i){ BD_ZONEN.push([c, 'cz', 620, 50 + i * 45, 45, 45, c, /^__keine__/, null]); });
 })();
 function bdFarbe(id){
   if(/^(n1|n2|az)$/.test(id)) return 'gef';
@@ -1947,8 +1948,8 @@ function bdFarbe(id){
   if(/^(n3|n4|n5|n8)$/.test(id)) return 'vsch';
   if(/^(lb|n9|n10|n11|n12)$/.test(id)) return 'lehr';
   if(/^[A-H]$/.test(id)) return 'labor';
-  if(/^[I-Q]$/.test(id)) return 'ober';
-  if(/^[R-X]$/.test(id)) return 'unter';
+  if(/^[I-QV-X]$/.test(id)) return 'ober';
+  if(/^[R-UYZα]$/.test(id)) return 'unter';
   return 'tisch';
 }
 function bdZoneVon(stand, fach){
