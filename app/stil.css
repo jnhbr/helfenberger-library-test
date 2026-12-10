@@ -2411,7 +2411,7 @@
   .bd-pm{width:28px;height:28px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:6px;font:inherit;font-weight:800;cursor:pointer;line-height:1;}
   .bd-pm:hover{border-color:var(--bst);}
   .bd-c-akt{white-space:nowrap;text-align:right;}
-  .bd-ghsreihe{display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap;} .bd-ghs{width:30px;height:30px;flex:none;}
+  .bd-ghsreihe{display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap;} .bd-ghs{width:34px;height:34px;flex:none;}
   .bd-warn{font-size:20px;color:#B26A00;line-height:1;}
   .bd-stempel{display:inline-block;border:1.5px solid #B26A00;color:#B26A00;border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;transform:rotate(-3deg);margin-left:4px;vertical-align:middle;}
   .bd-legende{margin:0 0 12px;font-size:13.5px;} .bd-legende summary{cursor:pointer;color:var(--text-muted);font-weight:700;}
