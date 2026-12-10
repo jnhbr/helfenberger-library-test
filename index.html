@@ -44,7 +44,7 @@ function winterAn(){ var aus = false; try{ aus = localStorage.getItem('hl_winter
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js" crossorigin>
 <!-- Schriften und Bibliotheken liegen seit 08.10.2026 im eigenen Ordner assets/vendor/ (keine Abrufe mehr bei Google Fonts und jsdelivr). -->
 <link rel="stylesheet" href="assets/vendor/fonts/schriften.css">
-<link rel="stylesheet" href="app/stil.css?v=a6f873ccbf">
+<link rel="stylesheet" href="app/stil.css?v=15a4b53c5a">
 <script>if(/-test\//.test(location.pathname))document.documentElement.classList.add('test-site');</script>
 </head>
 <body>
@@ -57,7 +57,7 @@ function winterAn(){ var aus = false; try{ aus = localStorage.getItem('hl_winter
 <!-- Seit 25.11.2026 ausgelagert (Etappe 5a). Der ?v=-Stempel kommt von node admin/versionen.js.
      defer = läuft in dieser Reihenfolge vor dem Modul-Skript, die Namen (NEUIGKEITEN, ENERGIZER …) sind dort direkt sichtbar. -->
 <script src="app/daten.js?v=efc313d592" defer></script>
-<script src="app/neuigkeiten.js?v=95804af6db" defer></script>
+<script src="app/neuigkeiten.js?v=b89a3bfced" defer></script>
 <script type="module">
 import {
   initializeApp
@@ -6585,6 +6585,7 @@ function goSubject(id, folderId){
 // sondern nur ein Link auf ein externes Tool (z.B. Rotstift) — statt in den
 // internen Übungs-Viewer zu navigieren, öffnet es in einem neuen Tab.
 function goResource(res){
+  if(res.routeName){ if(res.routeName === 'bestellungen'){ bst.von = res.subject; bst.ansicht = 'liste'; } state.route = {name:res.routeName}; render(); return; }
   if(res.kzm){ kzmStarten(kzmItemById(res.kzm.typ, res.kzm.id)); return; }
   if(res.kzmPruef){ kzmPruefOeffnen(res); return; }
   // 🔬 Einbettbare Links (Simulationen, Daten-Grafiken, «In der Library öffnen») laufen im Link-Viewer.
@@ -11562,8 +11563,8 @@ function hallenplanerVirtuell(subject){
 var MATERIAL_VERSION = 1;   // nach jeder Änderung an material/ erhöhen (Browser-Cache)
 function materialVirtuell(subject){
   if(subject !== 'nt' || !(state.profile && state.profile.role === 'teacher')) return [];
-  return [{id:'material-chemie', subject:'nt', folderId:null, order:-2000, virtual:true, werkzeug:true, linkUrl:'material/?v='+MATERIAL_VERSION, linkLabel:'Werkzeug',
-    title:'🧪 Material und Chemikalien – Bestand Bio-/Chemiezimmer', meta:'Suche nach Gegenstand und Standort · Gefahrstoff-Liste mit Warnungen · Übersicht je Schrank · Offenes · Drucken'}];
+  return [{id:'material-chemie', subject:'nt', folderId:null, order:-2000, virtual:true, werkzeug:true, routeName:'bestellungen', linkLabel:'Werkzeug',
+    title:'🧪 Material und Bestellungen', meta:'🛒 Bestellliste (Bachmann-Katalog) · 🧪 Bestand Bio-/Chemiezimmer: Suche, Gefahrstoff-Liste, Standorte, Offenes'}];
 }
 /* 🌍 WAHRE GRÖSSE – Werkzeug im Fach Geografie (alle): statische Seite wahre-groesse/ im Link-Viewer (iframe src).
    Mercator-Weltkarte, Länder als farbige Kopie über die Karte ziehen (auf der Kugel verschoben, darum echte Grösse).
@@ -30868,7 +30869,6 @@ var KZ_TILES = [
   { id:'aemtli',  bereich:'orga', icon:'🧹', name:'Ämtliplan',            desc:'Rotiert von allein bis zu den Sommerferien, Ferienwochen fallen raus.' },
   { id:'vergessen', bereich:'orga', icon:'🗒', name:'Vergessen-Zähler',     desc:'Wer eine Abgabe verpasst hat — automatisch aus der Abgabe-Checkliste.' },
   { id:'indiv', bereich:'material', icon:'📌', name:'Individuelle Übungen', desc:'Einzelnen Schüler:innen eine Übung zuweisen (z. B. zum Fehler-Üben). Sie erscheint ganz unten im Fach, wird grün beim Lösen und wandert nach 7 Tagen ins Archiv.' },
-  { id:'bestellungen', bereich:'material', icon:'🛒', name:'Bestellungen',      desc:'Material nachbestellen: Natur und Technik (mit Bachmann-Katalogsuche), Textiles Werken, Holz-/Metallwerken – gemeinsame Listen zum Ausdrucken.' },
   { id:'raeume',  bereich:'orga', icon:'🚪', name:'Räume',               desc:'Was ist gerade frei? Bio-Zimmer, Turnhalle, Singsaal … für eine Lektion oder jede Woche reservieren.' }
 ];
 
@@ -31189,11 +31189,10 @@ function kzToolStarten(id){
    Archiv: bestellt vor mindestens einem Tag, eigenes Fenster mit Suche. Katalogsuche (nur Natur und Technik): assets/bachmann-katalog.json = {stand, eintraege:[[nr, name, preis, pfad, produktId], …]}
    aus bachmann-lehrmittel.ch (Preise exkl. MwSt.). Ausdruck: Cmd+P, die Seite druckt sich selbst als Formular (@media print). */
 var BST_BEREICHE = [
-  { id:'nt', icon:'🔬', name:'Natur und Technik', katalog:true },
-  { id:'tw', icon:'🧵', name:'Textiles Werken',   katalog:false },
-  { id:'hm', icon:'🪚', name:'Holz-/Metallwerken', katalog:false }
+  { id:'nt', icon:'🔬', name:'Natur und Technik', katalog:true }
+  /* Textiles Werken und Holz-/Metallwerken (bereich 'tw'/'hm') werden seit 10.12.2026 nicht mehr angezeigt; die Posten bleiben in der Datenbank. */
 ];
-var bst = { bereich:'nt', rows:[], katalog:null, katalogLaden:false, nurOffen:false, archiv:false };
+var bst = { ansicht:'liste', von:null, bereich:'nt', rows:[], katalog:null, katalogLaden:false, nurOffen:false, archiv:false };
 function bstBereich(){ return BST_BEREICHE.filter(function(b){ return b.id === bst.bereich; })[0] || BST_BEREICHE[0]; }
 function bstEscA(s){ return esc(s).replace(/"/g, '&quot;'); }
 function bstNorm(s){
@@ -31212,19 +31211,24 @@ function renderBestellungen(){
     document.head.appendChild(ps);
   }
   var html = '<div class="bst-wrap" data-b="'+bst.bereich+'">';
-  html += '<div class="back-row"><button class="btn btn-ghost btn-sm" id="backBtn" type="button">&larr; Klassenzimmer</button>'
+  html += '<div class="back-row"><button class="btn btn-ghost btn-sm" id="backBtn" type="button">&larr; '+(bst.von ? 'Natur und Technik' : 'Klassenzimmer')+'</button>'
         + '<button class="btn btn-ghost btn-sm" id="bstDruck" type="button">🖨️ Drucken (⌘P)</button></div>';
   html += '<div class="bst-tabs bst-screen">';
-  BST_BEREICHE.forEach(function(b){
-    html += '<button class="bst-tab-btn'+(b.id === bst.bereich ? ' on' : '')+'" data-bb="'+b.id+'" type="button">'+b.icon+' '+esc(b.name)+'</button>';
+  [['liste','🛒 Bestellliste'], ['bestand','🧪 Bestand Bio-/Chemiezimmer']].forEach(function(t){
+    html += '<button class="bst-tab-btn'+(t[0] === bst.ansicht ? ' on' : '')+'" data-bb="'+t[0]+'" type="button">'+t[1]+'</button>';
   });
   html += '</div><div id="bstBody"><div class="empty-state">Wird geladen …</div></div></div>';
   renderChrome(html);
-  document.getElementById('backBtn').addEventListener('click', function(){ state.route = {name:'klassenzimmer'}; render(); });
+  document.getElementById('backBtn').addEventListener('click', function(){ if(bst.von){ var v = bst.von; bst.von = null; goSubject(v); } else { state.route = {name:'klassenzimmer'}; render(); } });
   document.getElementById('bstDruck').addEventListener('click', function(){ window.print(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-bb]'), function(b){
-    b.addEventListener('click', function(){ bst.bereich = b.getAttribute('data-bb'); renderBestellungen(); });
+    b.addEventListener('click', function(){ bst.ansicht = b.getAttribute('data-bb'); renderBestellungen(); });
   });
+  if(bst.ansicht === 'bestand'){
+    var bh = document.getElementById('bstBody');
+    bh.innerHTML = '<iframe title="Bestand Bio-/Chemiezimmer" src="material/?v='+MATERIAL_VERSION+'" style="width:100%;height:calc(100vh - 190px);min-height:480px;border:1px solid var(--border);border-radius:12px;background:#fff"></iframe>';
+    return;
+  }
   bstLoad().then(paintBestellungen).catch(function(err){ console.error(err); toast('Konnte nicht geladen werden.'); });
 }
 

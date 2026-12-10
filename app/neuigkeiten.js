@@ -3,6 +3,7 @@
 // Klassisches Skript vor dem Modul-Skript. Nach jeder Änderung: node admin/versionen.js
 
 const NEUIGKEITEN = [
+  {id:'2026-12-10-material-bestellungen', datum:'2026-12-10', fuer:'lehrer', text:'🧪 Im Fach NT gibt es jetzt eine Kachel «Material und Bestellungen»: oben die Bestellliste, daneben der Bestand von Bio- und Chemiezimmer. Die Kachel «Bestellungen» im Klassenzimmer und die Bereiche Textiles und Holz-/Metallwerken sind weg.'},
   {id:'2026-12-10-material-chemie', datum:'2026-12-10', fuer:'lehrer', text:'🧪 Neu im Fach NT: «Material und Chemikalien». Der ganze Bestand von Bio- und Chemiezimmer ist durchsuchbar, mit Standort, Gefahrstoff-Hinweisen und Warnungen bei gemeinsamer Lagerung.'},
   {id:'2026-12-08-seiten-flaechen', datum:'2026-12-08', fuer:'alle', text:'📌 Auch Kalender, Stundenplan, Lernstand und Tools haben jetzt eigene Hintergründe. In einer Übung bleibt der Tisch deines Fachs liegen, und in den Ferien sieht die Startseite nach Ferien aus. 🕶️'},
   {id:'2026-12-08-alle-fach-flaechen', datum:'2026-12-08', fuer:'alle', text:'🎨 Jetzt hat jedes Fach seinen eigenen Hintergrund – vom Rasen im Fussball über die Bühne in der Band bis zum Zeichenbrett im GTZ.'},
