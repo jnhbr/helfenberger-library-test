@@ -1,5 +1,6 @@
 // Helfenberger's Library — 🆕 Neuigkeiten (bis 25.11.2026 in index.html, Abschnitt «🆕 Neuigkeiten»).
-// Neue Einträge zuoberst: {id:'<datum>-<stichwort>', datum:'YYYY-MM-DD', fuer:'alle'|'lehrer', text:'…'} — id nie wiederverwenden.
+// Neue Einträge zuoberst: {id:'2026-12-10-material-verschieben', datum:'2026-12-10', fuer:'lehrer', text:'Material und Bestellungen: Beim Bearbeiten gibt es jetzt «In anderen Schrank stellen», damit lässt sich ein Eintrag mit einem Klick in einen anderen Schrank verschieben.'},
+  {id:'<datum>-<stichwort>', datum:'YYYY-MM-DD', fuer:'alle'|'lehrer', text:'…'} — id nie wiederverwenden.
 // Klassisches Skript vor dem Modul-Skript. Nach jeder Änderung: node admin/versionen.js
 
 const NEUIGKEITEN = [
