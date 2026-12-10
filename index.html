@@ -44,7 +44,7 @@ function winterAn(){ var aus = false; try{ aus = localStorage.getItem('hl_winter
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js" crossorigin>
 <!-- Schriften und Bibliotheken liegen seit 08.10.2026 im eigenen Ordner assets/vendor/ (keine Abrufe mehr bei Google Fonts und jsdelivr). -->
 <link rel="stylesheet" href="assets/vendor/fonts/schriften.css">
-<link rel="stylesheet" href="app/stil.css?v=4e8615aa8c">
+<link rel="stylesheet" href="app/stil.css?v=96bd6c7808">
 <script>if(/-test\//.test(location.pathname))document.documentElement.classList.add('test-site');</script>
 </head>
 <body>
@@ -1923,8 +1923,8 @@ var BD_RAEUME = {
 };
 /* [id, Raum, x, y, Breite, Höhe, Beschriftung, Muster Standort, Muster Fach (oder null)]; Plan in der Ausrichtung deiner Skizze: Süd (Fenster) links, West unten */
 var BD_ZONEN = [
-  ['n1','vz',495,0,80,120,'1',/Schrank 1 und 2/,/^Schrank 1/], ['n2','vz',415,0,80,120,'2',/Schrank 1 und 2/,/^Schrank 2/],
-  ['n3','vz',335,0,80,120,'3',/Schrank 3 \(/,null], ['n4','vz',255,0,80,120,'4',/Vorbereitungszimmer: Schrank 4/,null], ['n5','vz',175,0,80,120,'5',/Vorbereitungszimmer: Schrank 5/,null],
+  ['n1','vz',535,0,40,120,'1',/Schrank 1 und 2/,/^Schrank 1/], ['n2','vz',495,0,40,120,'2',/Schrank 1 und 2/,/^Schrank 2/],
+  ['n3','vz',415,0,80,120,'3',/Schrank 3 \(/,null], ['n4','vz',335,0,80,120,'4',/Vorbereitungszimmer: Schrank 4/,null], ['n5','vz',255,0,80,120,'5',/Vorbereitungszimmer: Schrank 5/,null],
   ['az','vz',590,0,70,70,'Abzug',/Abzug und Gas/,null],
   ['n8','vz',665,80,45,100,'8',/^__keine__/,null], ['n7','vz',665,185,45,110,'7',/Kühlschrank/,null],
   ['lb','vz',150,265,430,55,'Lehrerbereich (Tisch)',/Lehrerbereich/,null],
@@ -1940,6 +1940,16 @@ var BD_ZONEN = [
   'U T S R'.split(' ').forEach(function(c, i){ BD_ZONEN.push([c, 'cz', 620, 295 + i * 88, 45, 88, c, /Schränke R–U/, null, 'ru']); });
   'X W V'.split(' ').forEach(function(c, i){ BD_ZONEN.push([c, 'cz', 665, 50 + i * 45, 45, 45, c, /Schränke V–X/, null, 'vx']); });
 })();
+function bdFarbe(id){
+  if(/^(n1|n2|az)$/.test(id)) return 'gef';
+  if(id === 'n7') return 'kuehl';
+  if(/^(n3|n4|n5|n8)$/.test(id)) return 'vsch';
+  if(/^(lb|n9|n10|n11|n12)$/.test(id)) return 'lehr';
+  if(/^[A-H]$/.test(id)) return 'labor';
+  if(/^[I-Q]$/.test(id)) return 'ober';
+  if(/^[R-X]$/.test(id)) return 'unter';
+  return 'tisch';
+}
 function bdZoneVon(stand, fach){
   for(var i = 0; i < BD_ZONEN.length; i++){
     var z = BD_ZONEN[i];
@@ -1954,18 +1964,20 @@ function bdPlanRaum(r, hell){
   var rc = function(x, y, w, h, extra){ var o = bdRot(x, y, w, h, oy); return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" '+extra+'/>'; };
   var s = rc(0, 0, R.w, R.h, 'fill="none" stroke="currentColor" stroke-width="6"');
   q = bdRot(0, r === 'vz' ? 215 : 100, 0, 0, oy);
-  s += '<text x="'+(oy + R.h / 2)+'" y="'+(r === 'vz' ? 640 : 640)+'" text-anchor="middle" font-size="'+(fs + 6)+'" font-weight="800" fill="currentColor" opacity=".3">'+esc(R.name)+'</text>';
+  s += '<text x="'+(r === 'vz' ? oy + R.h / 2 : oy + 150)+'" y="'+(r === 'vz' ? 640 : 380)+'" text-anchor="middle" font-size="'+(fs + 6)+'" font-weight="800" fill="currentColor" opacity=".3">'+esc(R.name)+'</text>';
   (R.fenster || []).forEach(function(f){ s += rc(f[0] - 4, f[1], f[2], f[3], 'fill="#7FB8E6"'); });
   (R.tuer || []).forEach(function(t){
     var o = bdRot(t[1] - 5, t[2], 10, t[3], oy);
     s += '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" fill="var(--surface)"/><text x="'+(o.x + o.w / 2)+'" y="'+(o.y - 8)+'" text-anchor="middle" font-size="'+(fs - 4)+'" fill="currentColor" opacity=".75">Tür</text>';
   });
+  if(r === 'vz'){ var g1 = bdRot(495, 0, 80, 120, 0), gx = g1.x + g1.w + 10, gy = g1.y + g1.h / 2 - 28; ['Gefahrstoff-', 'schrank', '🔒🔒 doppelt', 'abgeschlossen'].forEach(function(l, i){ s += '<text class="bd-gef-t" x="'+gx+'" y="'+(gy + i * 20)+'" font-size="16"'+(i < 2 ? ' font-weight="700"' : '')+'>'+l+'</text>'; }); }
   BD_ZONEN.forEach(function(z){
     if(z[1] !== r) return;
     var an = hell === (z[9] || z[0]), o = bdRot(z[2], z[3], z[4], z[5], oy), cx = o.x + o.w / 2, cy = o.y + o.h / 2, ft = z[6].length > 3 ? fs - 4 : fs;
-    s += '<g class="bd-zone'+(an ? ' an' : '')+'" data-zone="'+z[0]+'" tabindex="0" role="button" aria-label="'+esc(z[6])+'"><rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="4"/>';
+    s += '<g class="bd-zone f-'+bdFarbe(z[0])+(an ? ' an' : '')+'" data-zone="'+z[0]+'" tabindex="0" role="button" aria-label="'+esc(z[6])+'"><rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="4"/>';
     if(z[6].length > 3 && o.h > o.w * 1.4) s += '<text transform="translate('+cx+' '+cy+') rotate(-90)" text-anchor="middle" dy="'+(ft / 3)+'" font-size="'+ft+'">'+esc(z[6])+'</text>';
     else s += '<text x="'+cx+'" y="'+(cy + ft / 3)+'" text-anchor="middle" font-size="'+ft+'">'+esc(z[6])+'</text>';
+    if(z[0] === 'n1' || z[0] === 'n2') s += '<rect class="bd-dbl" x="'+(o.x + 5)+'" y="'+(o.y + 5)+'" width="'+(o.w - 10)+'" height="'+(o.h - 10)+'" rx="2"/><text x="'+(o.x + o.w - 18)+'" y="'+(cy + 6)+'" text-anchor="middle" font-size="'+(fs - 6)+'">🔒</text>';
     if(an) s += '<text x="'+cx+'" y="'+(o.y - 6)+'" text-anchor="middle" font-size="'+(fs + 12)+'">📍</text>';
     s += '</g>';
   });
