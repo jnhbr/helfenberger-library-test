@@ -57,8 +57,8 @@ function winterAn(){ var aus = false; try{ aus = localStorage.getItem('hl_winter
 <!-- Seit 25.11.2026 ausgelagert (Etappe 5a). Der ?v=-Stempel kommt von node admin/versionen.js.
      defer = läuft in dieser Reihenfolge vor dem Modul-Skript, die Namen (NEUIGKEITEN, ENERGIZER …) sind dort direkt sichtbar. -->
 <script src="app/daten.js?v=efc313d592" defer></script>
-<script src="app/neuigkeiten.js?v=6e7f0a880c" defer></script>
-<script src="app/spiele-daten.js?v=1f062d953e" defer></script>
+<script src="app/neuigkeiten.js?v=c26af7f3a3" defer></script>
+<script src="app/spiele-daten.js?v=8231aa01df" defer></script>
 <script type="module">
 import {
   initializeApp
@@ -23985,7 +23985,8 @@ function vbKontext(){
   if(state.route.name === 'quizplay' && quizIsRunning(q)) return {art:'quiz', aktiv:q.state === 'frage', key:'quiz|'+(q.title||'')+'|'+q.qIndex};
   var s = lsp.session;
   if(lsp.offen && lspLaeuft(s)) return {art:'lsp', runde:wspIst(s.art), aktiv:s.phase === 'frage', key:'lsp|'+s.spielId+'|'+(s.runde||0)+'|'+(s.nr||0),
-    frei:(s.frei || {})[state.user.uid] || 0, sperr:wspIst(s.art) && s.runde ? wspMy(s).sperr || 0 : 0};
+    frei:(s.frei || {})[state.user.uid] || 0, sperr:wspIst(s.art) && s.runde ? wspMy(s).sperr || 0 : 0,
+    getippt:!!(wspIst(s.art) && s.runde && (wspMy(s).f || []).some(Boolean))};
   return null;
 }
 function vbTick(){
@@ -24001,6 +24002,9 @@ function vbTick(){
   if(c.aktiv && c.key !== vb.key){
     vb.key = c.key; vb.n = c.sperr || 0; vb.warte = false;
     if(vb.n > frei) vb.gesperrt = true;
+    // Stadt Land Fluss / Tiefgang: wer beim Rundenstart noch nicht im Vollbild ist und noch nichts
+    // getippt hat, ist nicht gesperrt – er kann erst im Vollbild schreiben. Gesperrt wird das Verlassen.
+    else if(c.runde && !c.getippt){ vb.gesperrt = false; vb.warte = !fs; }
     else { vb.gesperrt = !fs; if(!fs) vb.n++; }
   } else if(c.aktiv){
     if(vb.gesperrt && frei >= vb.n){ vb.gesperrt = false; vb.warte = true; }
@@ -24020,6 +24024,7 @@ function vbTick(){
     document.getElementById('vbText').textContent = vb.gesperrt
       ? (c.runde ? 'Du hast das Vollbild verlassen – für diese Runde bist du gesperrt. Ab der nächsten bist du wieder dabei, oder deine Lehrperson entsperrt dich.'
         : 'Du hast das Vollbild verlassen – diese Frage kannst du nicht mehr beantworten. Ab der nächsten bist du wieder dabei, wenn du im Vollbild bist.')
+      : c.runde ? 'Starte das Vollbild, dann kannst du schreiben. Wer es verlässt, ist für die Runde gesperrt.'
       : 'Quiz und Spiele laufen im Vollbild. Wer es verlässt, kann die aktuelle Frage nicht mehr beantworten.';
   } else if(bar) bar.remove();
   if(vb.gesperrt && c.aktiv){
@@ -27477,6 +27482,10 @@ function wAbstand(a, b, max){
   }
   return v[b.length];
 }
+// Fremdsprachen-Tauchgang: «the dog», «la pomme», «l’oeuf», «to go» zählen wie das Wort allein.
+function wOhneArtikel(t){
+  return String(t || '').trim().replace(/^(the|an|a|to|le|la|les|un|une|des|il|lo|gli|i|uno|una|el|los|las)\s+/i, '').replace(/^l[’']\s*/i, '').replace(/œ/gi, 'oe');
+}
 function wIndexDazu(map, liste, wert){
   String(liste || '').split(',').forEach(function(eintrag){
     var teile = eintrag.split('='), id = wNorm(teile[0]);
@@ -27522,8 +27531,7 @@ function wspPruefe(sp, i, txt){
   if(!wNorm(txt)) return {txt:txt, st:'leer'};
   if(sp.art === 'slf' && wNorm(txt).charAt(0) !== sp.cur.buchstabe.toLowerCase()) return {txt:txt, st:'falsch', key:wNorm(txt), grund:'Anfangsbuchstabe'};
   var map = sp.art === 'slf' ? wIndexSlf(sp.cur.kats[i]) : wIndexTauch(sp.cur.f);
-  var hit = wFinde(map, txt);
-  if(sp.art === 'slf' && hit && hit.id.charAt(0) !== sp.cur.buchstabe.toLowerCase()) hit = null;
+  var hit = wFinde(map, sp.art === 'tauch' && sp.cur.f.lang ? wOhneArtikel(txt) : txt.replace(/œ/gi, 'oe'));
   var key = hit ? hit.id : wNorm(txt), u = sp.urteil[i + '|' + key];
   if(u === false) return {txt:txt, st:'falsch', key:key};
   if(hit) return {txt:txt, st:'ok', key:key, wert:hit.wert, wort:hit.wort};
@@ -27758,7 +27766,7 @@ function openTauchSetup(){
     closeModal();
     wspWoerterLaden().then(function(extra){
       var fragen = pruefMischen(t.fragen.slice(), Math.random).slice(0, 7);
-      lspStart({art:'tauch', spielId:spielId(), titel:t.name, fragen:fragen, i:-1, sec:sec, teamN:teamN, teams:{}, runde:0, nr:0, runden:{}, namen:{}, urteil:{}, extra:extra, cur:null, v:0, rundeStart:0},
+      lspStart({art:'tauch', spielId:spielId(), titel:t.name, lang:t.lang || '', fragen:fragen, i:-1, sec:sec, teamN:teamN, teams:{}, runde:0, nr:0, runden:{}, namen:{}, urteil:{}, extra:extra, cur:null, v:0, rundeStart:0},
         {total:fragen.length, frage:'', tipp:'', sec:sec, startedAt:0, frei:{}, erg:null, rang:[], teams:{}, beispiele:[]});
     });
   });
@@ -27769,12 +27777,13 @@ function tgNaechste(sp){
   sp.i++;
   if(sp.i >= sp.fragen.length){ lspSchreiben({phase:'ende', rang:wspRang(sp)}); playGong(); return; }
   var f = sp.fragen[sp.i];
+  if(sp.lang) f.lang = sp.lang;
   sp.cur = {f:f}; sp.runde++; sp.nr++; sp.urteil = {}; sp.rundeStart = Date.now(); sp.zeigen = false;
   if(sp.teamN) sp.teams = teamsVerteilen(lspDabei().map(function(a){ return a.uid; }), sp.teamN, sp.teams);
   lspDabei().forEach(function(a){ sp.namen[a.uid] = a.name || '?'; });
   var st = String(f.s).split(';'), selten = (st[3] || st[2] || '').split(',').filter(Boolean);
   var tipp = selten.length ? selten[zufallInt(selten.length)].charAt(0).toUpperCase() : '';
-  lspSchreiben({phase:'frage', runde:sp.runde, nr:sp.nr, frage:f.q, tipp:tipp, sec:sp.sec, startedAt:sp.rundeStart, frei:{}, erg:null, teams:sp.teams, beispiele:[]});
+  lspSchreiben({phase:'frage', runde:sp.runde, nr:sp.nr, frage:f.q, hilfe:f.de || '', tipp:tipp, sec:sp.sec, startedAt:sp.rundeStart, frei:{}, erg:null, teams:sp.teams, beispiele:[]});
 }
 function slfRundeStarten(sp, buchstabe){
   sp.cur = {buchstabe:buchstabe, kats:['Stadt', 'Land'].concat(sp.kats)};
@@ -27916,7 +27925,7 @@ function wspHHtml(s, sp){
     return h;
   }
   var kopf = slfA ? '<div class="wsp-buchstabe">'+esc(s.buchstabe)+'</div><div class="wsp-chips"><span>Stadt</span><span>Land</span>'+sp.kats.map(function(k){ return '<span>'+esc(k)+'</span>'; }).join('')+'</div>'
-    : '<div class="lsp-kopfzeile">Frage '+s.nr+' / '+s.total+'</div><div class="lsp-frage">'+esc(s.frage)+'</div>';
+    : '<div class="lsp-kopfzeile">Frage '+s.nr+' / '+s.total+'</div><div class="lsp-frage">'+esc(s.frage)+(s.hilfe ? '<small>'+esc(s.hilfe)+'</small>' : '')+'</div>';
   if(s.phase === 'frage'){
     h += kopf + '<div class="wsp-timer" id="lspTimer">'+s.sec+'</div><div class="wsp-stand" id="wspStand"></div>';
     h += '<div class="lsp-aktion"><button class="btn btn-primary" data-lh="zu" type="button">✋ Runde beenden</button><button class="btn btn-ghost" data-lh="zeigen" type="button">'+(sp.zeigen ? '🙈 Antworten verbergen' : '👁 Antworten zeigen')+'</button></div></div>';
@@ -27972,7 +27981,7 @@ function wspSenden(){
   if(!lspLaeuft(s) || !wspIst(s.art) || !s.runde) return;
   var my = wspMy(s);
   clearTimeout(wsp.warte);
-  lspSenden({f:my.f.slice(0, 5).map(function(x){ return String(x || ''); }), stopp:!!my.stopp, fertig:!!my.fertig, sperr:my.sperr || 0, tj:my.tj || null, tjr:my.tjr || 0});
+  lspSenden({f:Array.from({length:s.art === 'slf' ? 5 : 1}, function(_, i){ return String(my.f[i] || ''); }), stopp:!!my.stopp, fertig:!!my.fertig, sperr:my.sperr || 0, tj:my.tj || null, tjr:my.tjr || 0});
 }
 var wsp = { warte:null };
 // Darf gerade nicht tippen? (Vollbild verlassen oder noch nicht im Vollbild)
@@ -27994,7 +28003,7 @@ function wspSHtml(s, my){
   }
   if(slfA) h += '<div class="wsp-buchstabe klein">'+esc(s.buchstabe)+'</div>';
   else {
-    h += '<div class="lsp-kopfzeile">Frage '+s.nr+' / '+s.total+(s.teams && s.teams[ich] != null ? ' · '+esc(teamName(s.teams[ich])) : '')+'</div><div class="lsp-s-gross">'+esc(s.frage)+'</div>';
+    h += '<div class="lsp-kopfzeile">Frage '+s.nr+' / '+s.total+(s.teams && s.teams[ich] != null ? ' · '+esc(teamName(s.teams[ich])) : '')+'</div><div class="lsp-s-gross">'+esc(s.frage)+'</div>'+(s.hilfe ? '<p class="lsp-s-status">'+esc(s.hilfe)+'</p>' : '');
   }
   var labels = slfA ? ['Stadt', 'Land'].concat(s.kats || []) : ['Deine Antwort'];
   if(s.phase === 'frage'){

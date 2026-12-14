@@ -137,6 +137,11 @@ async function bis(fn, text, ms){
     await lp.evaluate(() => { const b = [...document.querySelectorAll('button, a')].find(x => /Klassenzimmer/.test(x.textContent)); b.click(); });
     await lp.waitForSelector('.kz-tile[data-tool="schaetz"]');
   }
+  // Wartet, bis das Gerät im Vollbild ist oder der Knopf dafür da ist, und drückt ihn dann.
+  async function vollbild(p){
+    await bis(async () => (await p.evaluate(() => !!document.fullscreenElement)) || !!(await p.$('#vbBtn')), 'Vollbild-Knopf');
+    if(!(await p.evaluate(() => !!document.fullscreenElement))) await p.click('#vbBtn');
+  }
   const sText = p => p.$eval('.lsp-s', e => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
 
   try{
@@ -321,11 +326,13 @@ async function bis(fn, text, ms){
     await lp.click('#wslOk');
     await lp.waitForSelector('#lspStage');
     await bis(async () => (await lp.$$eval('#lspStage .lsp-kind.on', e => e.length)) === 3, 'drei Geräte in der SLF-Lobby');
-    for(const p of alle){ const b = await p.$('#vbBtn'); if(b) await b.click(); }
+    for(const p of [sus.anna, sus.ben]) await vollbild(p);   // Cem startet das Vollbild erst nach Rundenbeginn
     await lp.click('[data-lh="los"]');
     await lp.click('[data-lh="radB"]');
     s = await bis(async () => { const x = await sess('spiel'); return x.phase === 'frage' && x.art === 'slf' && x; }, 'Buchstabe gedreht');
     const B = s.buchstabe;
+    await bis(async () => sus.cem.$eval('[data-wf="0"]', e => e.disabled).catch(() => false), 'ohne Vollbild kein Tippen');
+    await vollbild(sus.cem);
     for(const p of alle) await p.waitForSelector('[data-wf="4"]:not(:disabled)');
     ok(true, 'Buchstabe ' + B + ': fünf Felder gehen auf allen Geräten von selbst auf');
     ok(await sus.anna.$eval('[data-ls="stopp"]', e => e.disabled && /STOPP in/.test(e.textContent)), 'STOPP ist in der ersten Minute gesperrt');
@@ -335,8 +342,8 @@ async function bis(fn, text, ms){
     const eingabe = [
       [stadtA, wort('Land', B), wort(sp3[0], B), wort(sp3[1], B), B + 'qqxw'],
       [stadtA, wort('Land', B), '', '', ''],
-      [stadtB, 'Zz', '', '', '']];
-    for(let i = 0; i < 3; i++) for(let j = 0; j < 5; j++) if(eingabe[i][j]) await alle[i].fill('[data-wf="' + j + '"]', eingabe[i][j]);
+      [stadtB, B === 'A' ? 'Bbb' : 'Aaa', '', '', '']];   // zweites Wort: sicher falscher Anfangsbuchstabe
+    for(let i = 0; i < 3; i++) for(let j = 4; j >= 0; j--) if(eingabe[i][j]) await alle[i].fill('[data-wf="' + j + '"]', eingabe[i][j]);
     await warte(lp, 1500);
     await sus.cem.evaluate(() => document.exitFullscreen());
     await bis(async () => sus.cem.$eval('[data-wf="1"]', e => e.disabled), 'Cem gesperrt');
@@ -369,18 +376,18 @@ async function bis(fn, text, ms){
     await warte(lp, 1000);   // die Schülerfenster schliessen sich nach dem Ende von selbst
     await kz(lp);
     await lp.click('.kz-tile[data-tool="tauch"]');
-    await lp.check('input[value="geo"]');
+    await lp.check('input[value="en"]');
     await lp.selectOption('#tgTeams', '2');
     await lp.click('#tgOk');
     await lp.waitForSelector('#lspStage');
     await bis(async () => (await lp.$$eval('#lspStage .lsp-kind.on', e => e.length)) === 3, 'drei Geräte in der Tauch-Lobby');
-    for(const p of alle){ const b = await p.$('#vbBtn'); if(b) await b.click(); }
+    for(const p of alle) await vollbild(p);
     await lp.click('[data-lh="los"]');
     for(const p of alle) await p.waitForSelector('[data-wf="0"]:not(:disabled)');
     await sus.anna.click('[data-ls="tipp"]');
     await bis(async () => !!(await sus.anna.$('.wsp-tipp')), 'Tipp');
     ok(true, 'Joker-Tipp erscheint');
-    const antworten = ['Berg', 'Zürich', 'Qqxyz'];
+    const antworten = ['the dog', 'apple', 'Qqxyz'];
     for(let i = 0; i < 3; i++){ await alle[i].fill('[data-wf="0"]', antworten[i]); await alle[i].click('[data-ls="ab"]'); }
     await bis(async () => { const x = await sess('spiel'); return x.phase === 'zu' || x.phase === 'aufgeloest'; }, 'Frage schliesst, sobald alle abgetaucht sind');
     ok(true, 'Frage schliesst von selbst');
@@ -397,7 +404,7 @@ async function bis(fn, text, ms){
     await lp.click('#lspClose');
     await lp.click('#modalOk');
   }catch(e){
-    ok(false, 'Abbruch: ' + String(e.message).split('\n')[0]);
+    ok(false, 'Abbruch: ' + String(e.message).split('\n')[0] + ' @ ' + (String(e.stack).match(/login-test\.js:\d+/g) || []).join(' '));
   }
   await browser.close();
   server.close();
