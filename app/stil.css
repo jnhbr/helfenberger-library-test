@@ -4548,3 +4548,8 @@
 .modal.tg-modal .tg-meer{height:40vh;min-height:230px;}
 .kz-overlay.tg-welt .lsp-aktion .btn.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.45);}
 .kz-overlay.tg-welt .lsp-aktion .btn.btn-primary{background:linear-gradient(#ffd166,#ff9f1c);color:#1c2033;border:2px solid transparent;border-radius:999px;padding:11px 26px;}
+.tg-meer.viele .tg-taucher{margin-top:var(--v);} .tg-meer.viele .tg-mensch{width:clamp(34px,3.2vw,46px);} .tg-meer.viele .tg-taucher b{font-size:12px;padding:0 6px;} .tg-meer.viele .tg-taucher small{font-size:10px;}
+.tg-karten.viele{grid-template-columns:repeat(auto-fit,minmax(118px,140px));gap:6px;}
+.tg-karten.viele .tg-karte{padding:5px 6px;gap:0;border-radius:12px;border-width:2px;} .tg-karten.viele b{font-size:17px;} .tg-karten.viele i{display:none;} .tg-karten.viele em{font-size:14px;} .tg-karten.viele .tg-wer{font-size:11px;border-bottom-width:2px;}
+.tg-meer{background:linear-gradient(180deg,rgba(150,230,250,.55),rgba(150,230,250,0) 28%),url(../assets/tiefgang-meer.jpg) center bottom/cover #04123a;}
+.tg-meer .tg-grund,.tg-meer .tg-schatz,.tg-meer .tg-strahlen{display:none;}
