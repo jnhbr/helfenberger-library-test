@@ -4553,3 +4553,4 @@
 .tg-karten.viele .tg-karte{padding:5px 6px;gap:0;border-radius:12px;border-width:2px;} .tg-karten.viele b{font-size:17px;} .tg-karten.viele i{display:none;} .tg-karten.viele em{font-size:14px;} .tg-karten.viele .tg-wer{font-size:11px;border-bottom-width:2px;}
 .tg-meer{background:linear-gradient(180deg,rgba(150,230,250,.55),rgba(150,230,250,0) 28%),url(../assets/tiefgang-meer.jpg) center bottom/cover #04123a;}
 .tg-meer .tg-grund,.tg-meer .tg-schatz,.tg-meer .tg-strahlen{display:none;}
+.wsp-gleich{width:100%;margin-top:6px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--border);font:inherit;font-size:13px;background:#fff;color:#1c2033;}
