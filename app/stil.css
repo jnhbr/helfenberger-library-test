@@ -4566,3 +4566,9 @@
 .tg-meer{background:linear-gradient(180deg,rgba(150,230,250,.55),rgba(150,230,250,0) 28%),url(../assets/tiefgang-meer.jpg) center bottom/cover #04123a;}
 .tg-meer .tg-grund,.tg-meer .tg-schatz,.tg-meer .tg-strahlen{display:none;}
 .wsp-gleich{width:100%;margin-top:6px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--border);font:inherit;font-size:13px;background:#fff;color:#1c2033;}
+
+  /* 📚 Nach der Abgabe: Library-Anwesenheit in der Prüfungsübersicht */
+  .pr-nachher{font-size:12.5px;font-weight:700;margin-top:3px;}
+  .pr-nachher.drin{color:#1f7a45;}
+  .pr-nachher.raus{color:#b3261e;background:#fde7e9;border-radius:6px;padding:1px 6px;display:inline-block;}
+  .pr-nachher.nix{color:#6b7280;font-weight:600;}
