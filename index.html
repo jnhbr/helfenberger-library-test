@@ -37376,7 +37376,8 @@ function pruefWaechterAn(){
     if(sebAktiv()){ s.missed = 0; return; }
     // hasFocus() ist auch true, solange der Fokus im Prüfungs-iframe liegt.
     if(document.hasFocus()){ s.missed = 0; return; }
-    if(++s.missed >= 2) pruefVerstoss('Anderes Fenster oder Programm geöffnet');
+    // 15.12.2026: 4 × 0,5 s = 2 s statt 1 s: kurze Fokus-Aussetzer (Stift-Geste, Mitteilung) sperren nicht mehr (Jan, Moritz G3b).
+    if(++s.missed >= 4) pruefVerstoss('Anderes Fenster oder Programm geöffnet');
   }, 500);
   s.beat = setInterval(function(){
     if(pruef.sess === s) updateDoc(teilRef(s.pid, state.user.uid), {lebt:serverTimestamp(), aktiv:true}).catch(function(){});
